@@ -20,9 +20,9 @@
     {% endif %}  
 
     <div class="mt-4">
-        <a href="{% url 'groups:leave' %}">
-            <button><i class="icon-[ion--exit] mr-1"></i>Leave Group</button>
-        </a>
+        <form class="inline" method="post" action="{% url 'groups:leave' %}">{% csrf_token %}
+            <button type="submit"><i class="icon-[ion--exit] mr-1"></i>Leave Group</button>
+        </form>
         {% if group.host == request.user %}
         <a href="{% url 'groups:group_update' group.id %}">
             <button><i class="icon-[ion--edit] mr-1"></i>Edit Group Info</button>
@@ -92,20 +92,20 @@
             {% if group.host == request.user %}
             <div class="absolute right-0 top-0 text-sm">
                 {% if not group.current_unit == unit.id %}
-                <a href="{% url 'groups:unit_activate' unit.id %}">
-                    <button type="button"><i class="icon-[ion--trash] mr-1"></i>Activate Unit</button>
-                </a>
+                <form class="inline" method="post" action="{% url 'groups:unit_activate' unit.id %}">{% csrf_token %}
+                    <button type="submit"><i class="icon-[ion--trash] mr-1"></i>Activate Unit</button>
+                </form>
                 {% else %}
-                <a href="{% url 'groups:unit_deactivate' unit.id %}">
-                    <button type="button"><i class="icon-[ion--trash] mr-1"></i>Deactivate</button>
-                </a>
+                <form class="inline" method="post" action="{% url 'groups:unit_deactivate' unit.id %}">{% csrf_token %}
+                    <button type="submit"><i class="icon-[ion--trash] mr-1"></i>Deactivate</button>
+                </form>
                 {% endif %}                
                 <a href="{% url 'groups:unit_update' unit.id %}">
                     <button type="button"><i class="icon-[ion--edit] mr-1"></i>Edit Unit Info</button>
                 </a>
-                <a href="{% url 'groups:unit_delete' unit.id %}">
-                    <button type="button" class="bg-red-600"><i class="icon-[ion--trash] mr-1"></i>Delete Unit</button>
-                </a>
+                <form class="inline" method="post" action="{% url 'groups:unit_delete' unit.id %}" onsubmit="return confirm('Are you sure you wish to delete this unit?')">{% csrf_token %}
+                    <button type="submit" class="bg-red-600"><i class="icon-[ion--trash] mr-1"></i>Delete Unit</button>
+                </form>
             </div>
             {% endif %}
         </h2>

@@ -7,6 +7,7 @@ from django.conf import settings
 from django.core.mail import EmailMessage
 from django.core.exceptions import PermissionDenied
 from django.utils.translation import gettext_lazy as _
+from django.views.decorators.http import require_POST
 from django.views.generic.detail import DetailView
 from django.views.generic.list import ListView
 from django.shortcuts import get_object_or_404
@@ -120,6 +121,7 @@ def my_groups(request):
 
 
 @login_required
+@require_POST
 def leave(request, group_id=0):
     request.session["group"] = 0
     return redirect("groups:group_list")
@@ -165,6 +167,7 @@ def edit_unit(request, pk):
 
 
 @login_required
+@require_POST
 def delete_unit(request, pk):
     unit = get_object_or_404(Unit, pk=pk)
     if not unit.group.is_host(request.user):
@@ -178,6 +181,7 @@ def delete_unit(request, pk):
 
 
 @login_required
+@require_POST
 def activate_unit(request, pk):
     unit = get_object_or_404(Unit, pk=pk)
     if not unit.group.is_host(request.user):
@@ -188,6 +192,7 @@ def activate_unit(request, pk):
 
 
 @login_required
+@require_POST
 def deactivate_unit(request, pk):
     unit = get_object_or_404(Unit, pk=pk)
     if not unit.group.is_host(request.user):
@@ -198,6 +203,7 @@ def deactivate_unit(request, pk):
 
 
 @login_required
+@require_POST
 def add_starter(request, group_id, project_id):
     group = get_object_or_404(Group, id=group_id)
     project = get_object_or_404(Project, id=project_id)
@@ -243,6 +249,7 @@ def add_member(request, id):
 
 
 @login_required
+@require_POST
 def remove_member(request, id, username):
     group = get_object_or_404(Group, pk=id)
     if not group.is_host(request.user):
@@ -261,6 +268,7 @@ def remove_member(request, id, username):
 
 
 @login_required
+@require_POST
 def remove_project(request, id, project_id):
     group = get_object_or_404(Group, pk=id)
     if not group.is_host(request.user):

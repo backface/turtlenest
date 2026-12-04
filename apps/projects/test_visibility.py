@@ -84,8 +84,8 @@ class ShareAndPublishTests(VisibilityTestCase):
         private = self.make_project("x", public=False)
         unlisted = self.make_project("u", published=False)
         self.client.force_login(self.moderator)
-        self.assertEqual(self.client.get(reverse("projects:share", args=[private.id])).status_code, 403)
-        self.assertEqual(self.client.get(reverse("projects:publish", args=[unlisted.id])).status_code, 403)
+        self.assertEqual(self.client.post(reverse("projects:share", args=[private.id])).status_code, 403)
+        self.assertEqual(self.client.post(reverse("projects:publish", args=[unlisted.id])).status_code, 403)
         private.refresh_from_db()
         unlisted.refresh_from_db()
         self.assertFalse(private.is_public)
@@ -94,8 +94,8 @@ class ShareAndPublishTests(VisibilityTestCase):
     def test_moderator_can_unshare_and_unpublish(self):
         a, b = self.make_project("a"), self.make_project("b")
         self.client.force_login(self.moderator)
-        self.client.get(reverse("projects:unshare", args=[a.id]))
-        self.client.get(reverse("projects:unpublish", args=[b.id]))
+        self.client.post(reverse("projects:unshare", args=[a.id]))
+        self.client.post(reverse("projects:unpublish", args=[b.id]))
         a.refresh_from_db()
         b.refresh_from_db()
         self.assertFalse(a.is_public)
@@ -104,7 +104,7 @@ class ShareAndPublishTests(VisibilityTestCase):
     def test_owner_publishing_private_project_shares_it(self):
         private = self.make_project("x", public=False)
         self.client.force_login(self.owner)
-        self.client.get(reverse("projects:publish", args=[private.id]))
+        self.client.post(reverse("projects:publish", args=[private.id]))
         private.refresh_from_db()
         self.assertTrue(private.is_public)
         self.assertTrue(private.is_published)
@@ -159,7 +159,7 @@ class StarterProjectTests(VisibilityTestCase):
         self.client.force_login(self.other)
 
     def add(self, project):
-        return self.client.get(reverse("groups:addstarter", args=[self.group.id, project.id]))
+        return self.client.post(reverse("groups:addstarter", args=[self.group.id, project.id]))
 
     def test_cannot_add_someone_elses_private_project(self):
         private = self.make_project("x", public=False)

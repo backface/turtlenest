@@ -5,7 +5,7 @@
         <a 
         hx-target="#sharer"
         hx-swap="innerHTML"
-            hx-get="{% url 'projects:share' project.id %}"
+            hx-post="{% url 'projects:share' project.id %}"
         >
             <button><i class="icon-[ion--share] mr-1"></i>Share</button>
         </a>            

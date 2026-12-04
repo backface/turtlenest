@@ -59,18 +59,18 @@ class ProjectInteractionTests(TestCase):
     # likes
 
     def test_like_public_project(self):
-        response = self.client.get(reverse("projects:like", args=[self.public.id]))
+        response = self.client.post(reverse("projects:like", args=[self.public.id]))
         self.assertEqual(response.status_code, 200)
         self.assertTrue(Like.objects.filter(project=self.public, liker=self.other).exists())
 
     def test_like_private_project_is_404(self):
-        response = self.client.get(reverse("projects:like", args=[self.private.id]))
+        response = self.client.post(reverse("projects:like", args=[self.private.id]))
         self.assertEqual(response.status_code, 404)
         self.assertFalse(Like.objects.exists())
 
     def test_like_requires_login(self):
         self.client.logout()
-        response = self.client.get(reverse("projects:like", args=[self.public.id]))
+        response = self.client.post(reverse("projects:like", args=[self.public.id]))
         self.assertEqual(response.status_code, 302)
         self.assertFalse(Like.objects.exists())
 

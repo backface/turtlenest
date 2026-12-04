@@ -177,8 +177,8 @@ class WebRateLimitTests(RateLimitTestCase):
     def test_like_limited_and_mail_sent_once(self):
         url = f"/project/like/{self.project.id}"
         for _ in range(4):
-            self.assertEqual(self.client.get(url).status_code, 200)
-        self.assertEqual(self.client.get(url).status_code, 429)
+            self.assertEqual(self.client.post(url).status_code, 200)
+        self.assertEqual(self.client.post(url).status_code, 429)
         # liked, unliked, liked, unliked: only the first like mails the owner
         self.assertEqual(len(mail.outbox), 1)
 

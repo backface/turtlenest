@@ -83,7 +83,7 @@ class GroupViewTests(TestCase):
 
     def test_leave_view(self):
         self.client.login(username='member', password='password')
-        response = self.client.get(reverse('groups:leave'))
+        response = self.client.post(reverse('groups:leave'))
         self.assertEqual(response.status_code, 302)  # Check for redirect
         self.assertFalse(self.group.members.filter(username='member').exists())  # Check if member left
 

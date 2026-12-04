@@ -15,7 +15,7 @@
         <a 
             hx-target="#sharer"
             hx-swap="innerHTML"
-            hx-get="{% url 'projects:unshare' project.id %}">
+            hx-post="{% url 'projects:unshare' project.id %}">
             <button><i class="icon-[ri--git-repository-private-line] mr-1"></i>Unshare</button>
         </a>
     {% endif %}

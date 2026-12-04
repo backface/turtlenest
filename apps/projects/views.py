@@ -16,7 +16,7 @@ from django.template.loader import render_to_string
 from django.db.models import Q, Count, Case, Sum, When, IntegerField
 from django.db.models.functions import Length
 from django.views.decorators.clickjacking import xframe_options_exempt
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_POST, require_http_methods
 from django.views.decorators.cache import cache_page
 from pgvector.django import L2Distance, CosineDistance
 from bs4 import BeautifulSoup
@@ -747,6 +747,7 @@ def upload_media(request, id):
 
 
 @login_required
+@require_POST
 def delete_media(request, id):
     print("delete media")
     image = get_object_or_404(Image, pk=id)
@@ -762,6 +763,7 @@ def delete_media(request, id):
 
 
 @login_required
+@require_POST
 def feature_media(request, id):
     image = get_object_or_404(Image, pk=id)
     project = image.project
@@ -776,6 +778,7 @@ def feature_media(request, id):
 
 
 @login_required
+@require_POST
 def unfeature_media(request, id):
     image = get_object_or_404(Image, pk=id)
     project = image.project
@@ -792,6 +795,7 @@ def unfeature_media(request, id):
 
 
 @login_required
+@require_POST
 def delete(request, id):
     
     project = get_object_or_404(Project, pk=id)
@@ -811,6 +815,7 @@ def delete(request, id):
 
 
 @login_required
+@require_POST
 def like(request, id):
     if is_limited(request, "web-like"):
         return too_many_requests()
@@ -860,6 +865,7 @@ def delete_comment(request, id):
 
 
 @login_required
+@require_POST
 def share_project(request, id):
     # only the owner can share; moderators can only unshare or unpublish
     project = get_object_or_404(Project, pk=id)
@@ -878,6 +884,7 @@ def share_project(request, id):
 
 
 @login_required
+@require_POST
 def unshare_project(request, id):
     project = get_object_or_404(Project, pk=id)
     if (
@@ -899,6 +906,7 @@ def unshare_project(request, id):
 
 
 @login_required
+@require_POST
 def unpublish_project(request, id):
     project = get_object_or_404(Project, pk=id)
     if (
@@ -919,6 +927,7 @@ def unpublish_project(request, id):
 
 
 @login_required
+@require_POST
 def publish_project(request, id):
     project = get_object_or_404(Project, pk=id)
     if request.user != project.user:

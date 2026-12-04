@@ -31,17 +31,17 @@
         {% if image.title %}{{ image.title }}<br>{% endif %}
         <img class="mx-auto" src="{{ image.file.url }}" alt="{{ image.title }}" /><br>
         {% if image.caption %}{{ image.caption }}<br>{% endif %}
-        <a href="{% url 'projects:delete_media' image.id %}">
-          <button type="button"><i class="icon--[ion--trash] mr-1"></i> Delete Media</button>
-        </a>
+        <form class="inline" method="post" action="{% url 'projects:delete_media' image.id %}">{% csrf_token %}
+          <button type="submit"><i class="icon--[ion--trash] mr-1"></i> Delete Media</button>
+        </form>
         {% if project.image_is_featured == image.id %}         
-          <a href="{% url 'projects:unfeature_media' image.id %}">
-            <button type="button" class="bg-orange-600"><i class="icon--[ion--star] mr-1"></i> Unfeature Media</button>
-          </a>
+          <form class="inline" method="post" action="{% url 'projects:unfeature_media' image.id %}">{% csrf_token %}
+            <button type="submit" class="bg-orange-600"><i class="icon--[ion--star] mr-1"></i> Unfeature Media</button>
+          </form>
         {% else %}
-          <a href="{% url 'projects:feature_media' image.id %}">
-            <button type="button"><i class="icon--[ion--star] mr-1"></i> Feature Media</button>
-          </a>
+          <form class="inline" method="post" action="{% url 'projects:feature_media' image.id %}">{% csrf_token %}
+            <button type="submit"><i class="icon--[ion--star] mr-1"></i> Feature Media</button>
+          </form>
         {% endif %}
         <br>
        
