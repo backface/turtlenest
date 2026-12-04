@@ -69,8 +69,19 @@ class APITestCase(TestCase):
         self.assertEqual(User.objects.get(username='testuse2r').email, 'test@example.com')
 
     def test_resend_verification(self):
-        response = self.client.get('/api/v1/users/testuser/resendverification')
+        url = '/api/v1/users/{}/resendverification'
+        # the client sends POST and needs a non-empty body
+        response = self.client.post(url.format('testuser'), content_type='application/json')
         self.assertEqual(response.status_code, 200)
+        self.assertIn('verification email', response.json()['message'])
+        self.assertEqual(self.client.get(url.format('testuser')).json(), response.json())
+        self.assertEqual(self.client.post(url.format('ghostuser')).json(), response.json())
+
+    def test_resend_verification_sends_mail_to_unverified_user(self):
+        user = User.objects.create_user(username='unverified', email='unverified@example.com')
+        user.emailaddress_set.create(email=user.email, primary=True, verified=False)
+        self.client.post('/api/v1/users/unverified/resendverification')
+        self.assertEqual([m.to for m in mail.outbox], [['unverified@example.com']])
 
     def test_request_password_change(self):
         response = self.client.post('/api/v1/users/testuser/password_reset')

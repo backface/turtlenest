@@ -290,30 +290,24 @@ def signup_user(
     }
 
 
-@api.get("/users/{username}/resendverification")
+@api.api_operation(
+    ["GET", "POST"], "/users/{username}/resendverification", response=Message
+)
 def resend_verification(request, username: str):
     """
     Resend verification email.
     """
     check_rate_limit(request, "api-resend-verification", username)
-    User = get_user_model()
-    try:
-        user = User.objects.get(username=username)
-    except User.DoesNotExist:
-        # avoid leaking information about user existence
-        # raise HttpError(404, "User not found.")
-        return HttpResponse(status=200)
-
-    if not user.is_email_verified():
-        # removed see https://codeberg.org/allauth/django-allauth/issues/4507    
-        # send_email_confirmation(request, user, user.email)
+    # Same answer in every case, so it doesn't reveal whether the user exists.
+    # The client treats an empty body as an error.
+    user = get_user_model().objects.filter(username=username).first()
+    if user is not None and not user.is_email_verified():
         email_address = user.emailaddress_set.first()
-        email_address.send_confirmation()        
-        pass
-    else:
-        # return Message(message = f"Email already verified.")
-        return HttpResponse(status=200)
-    return HttpResponse(status=200)
+        if email_address is not None:
+            email_address.send_confirmation()
+    return Message(
+        message="If this account is not verified yet, a verification email is on the way"
+    )
 
 
 @api.post(
