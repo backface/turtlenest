@@ -49,7 +49,7 @@ class APITestCase(TestCase):
 
 
     def test_signup_errors_do_not_reveal_what_is_taken(self):
-        """#13: a taken username and a taken e-mail give the same error."""
+        """A taken username and a taken e-mail give the same error."""
         # username taken (testuse2r exists), e-mail free
         response = self.client.post(
             '/api/v1/users/testuse2r?email=new@example.com&password=pass123&password_repeat=pass123',
@@ -78,7 +78,7 @@ class APITestCase(TestCase):
         self.assertIn('password reset link', response.json()['message'])
 
     def test_password_reset_is_indistinguishable_for_unknown_users(self):
-        """#13: known and unknown users get the same password reset response."""
+        """Known and unknown users get the same password reset response."""
         known = self.client.post('/api/v1/users/testuser/password_reset')
         self.assertEqual(known.status_code, 200)
         self.assertEqual(known.json(), {'message': 'password reset link is on the way'})
@@ -214,7 +214,7 @@ class APITestCase(TestCase):
         self.assertEqual(len(response.json()['projects']), 0)        
 
     def test_private_project_is_indistinguishable_from_missing(self):
-        """#13: a private project and a missing one return the same 404."""
+        """A private project and a missing one return the same 404."""
         Project.objects.create(user=self.user, name='secret', is_public=False)
 
         response = self.client.get('/api/v1/projects/ghost/secret')

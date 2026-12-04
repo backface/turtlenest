@@ -68,7 +68,7 @@ def get_project_or_404(username, projectname):
 def get_visible_project_or_404(request, username, projectname):
     """Read endpoints: the owner, or anyone for public projects. Private and
     missing projects both 404 with the same body, so one cannot be
-    distinguished from the other (#13)."""
+    distinguished from the other."""
     project = get_project_or_404(username, projectname)
     if not (
         request.user.is_authenticated and request.user.username == username
@@ -79,7 +79,7 @@ def get_visible_project_or_404(request, username, projectname):
 
 def get_writable_project_or_404(request, username, projectname):
     """Mutating endpoints: the owner only. A non-owner gets the same 404 for
-    private projects, 401 for public ones (#13)."""
+    private projects, 401 for public ones."""
     project = get_project_or_404(username, projectname)
     if not (request.user.is_authenticated and request.user.username == username):
         if not project.is_public:
@@ -251,7 +251,7 @@ def signup_user(
     except ValidationError:
         return 400, Errors(errors=["Please enter a valid e-mail address"])
 
-    # one error for both, so a probe cannot tell which one is taken (#13)
+    # one error for both, so a probe cannot tell which one is taken
     if filter_users_by_email(email) or filter_users_by_username(username).exists():
         return 400, Errors(errors=["Username or e-mail address is already in use"])
 
@@ -326,7 +326,7 @@ def request_password_change(request, username: str):
     """
     check_rate_limit(request, "api-password-reset", username)
     User = get_user_model()
-    # Unknown users get the same response as known ones (#13): the reset
+    # Unknown users get the same response as known ones: the reset
     # link simply goes to no one.
     user = User.objects.filter(username=username).first()
     if user is not None:

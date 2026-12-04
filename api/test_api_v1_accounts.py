@@ -36,7 +36,7 @@ class SignupTests(TestCase):
     def test_username_taken_case_insensitive(self):
         make_user("alice")
         response = self.signup("Alice")
-        self.assertRejected(response, "username already exists")
+        self.assertRejected(response, "already in use")
         self.assertEqual(User.objects.filter(username__iexact="alice").count(), 1)
 
     def test_reserved_username(self):
@@ -62,7 +62,7 @@ class SignupTests(TestCase):
     def test_email_taken_case_insensitive(self):
         make_user("alice")
         response = self.signup("bob", email="ALICE@Example.com")
-        self.assertRejected(response, "already exists")
+        self.assertRejected(response, "already in use")
         self.assertFalse(User.objects.filter(username="bob").exists())
 
     def test_email_is_normalised(self):
