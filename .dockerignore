@@ -13,3 +13,5 @@ deploy
 app-data*
 .venv
 __pycache__
+*.md
+libs/geoip
