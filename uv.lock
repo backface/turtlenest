@@ -2147,12 +2147,9 @@ dependencies = [
     { name = "crispy-tailwind" },
     { name = "django" },
     { name = "django-allauth", extra = ["socialaccount"] },
-    { name = "django-browser-reload" },
     { name = "django-cleanup" },
     { name = "django-cors-headers" },
     { name = "django-crispy-forms" },
-    { name = "django-debug-toolbar" },
-    { name = "django-extensions" },
     { name = "django-filter" },
     { name = "django-hijack", version = "3.7.9", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.14'" },
     { name = "django-hijack", version = "3.8.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.14'" },
@@ -2178,6 +2175,9 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "coverage" },
+    { name = "django-browser-reload" },
+    { name = "django-debug-toolbar" },
+    { name = "django-extensions" },
     { name = "ruff" },
 ]
 
@@ -2188,12 +2188,9 @@ requires-dist = [
     { name = "crispy-tailwind", specifier = ">=1.0.3" },
     { name = "django", specifier = ">=5.2.7,<6" },
     { name = "django-allauth", extras = ["socialaccount"], specifier = ">=65.12.0" },
-    { name = "django-browser-reload", specifier = ">=1.17.0" },
     { name = "django-cleanup", specifier = ">=9.0.0" },
     { name = "django-cors-headers", specifier = ">=4.6.0" },
     { name = "django-crispy-forms", specifier = ">=2.3" },
-    { name = "django-debug-toolbar", specifier = ">=4.4.6" },
-    { name = "django-extensions", specifier = ">=3.2.3" },
     { name = "django-filter", specifier = ">=24.3" },
     { name = "django-hijack", specifier = ">=3.7.0" },
     { name = "django-htmx", specifier = ">=1.21.0" },
@@ -2218,6 +2215,9 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "coverage", specifier = ">=7.6" },
+    { name = "django-browser-reload", specifier = ">=1.17.0" },
+    { name = "django-debug-toolbar", specifier = ">=4.4.6" },
+    { name = "django-extensions", specifier = ">=3.2.3" },
     { name = "ruff", specifier = ">=0.7.1" },
 ]
 

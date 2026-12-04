@@ -17,6 +17,7 @@ from django.utils.translation import gettext_lazy as _
 from django.contrib import messages
 from django.core.exceptions import ImproperlyConfigured
 
+from turtlenest.debugtools import debug_toolbar_enabled
 from turtlenest.hosts import parse_allowed_hosts
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -26,9 +27,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/
 
 DEBUG = os.environ.get("DEBUG", "").upper() == "TRUE"
-ENABLE_DEBUG_TOOLBAR = True
+ENVIRONMENT = os.environ.get("ENVIRONMENT", default="development")
 
 TESTING = "test" in sys.argv
+ENABLE_DEBUG_TOOLBAR = debug_toolbar_enabled(DEBUG, TESTING, ENVIRONMENT)
 
 # SECURITY: there is no insecure fallback for SECRET_KEY. Deployments must set
 # it; a fresh copy of env.SAMPLE (CHANGE_ME) fails until a real value is set.
@@ -62,7 +64,6 @@ CSRF_TRUSTED_ORIGINS = [
     "https://*.backface.net",
     "https://localhost",
 ]
-INTERNAL_IPS = ["127.0.0.1", "172.20.0.1"]
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # reverse proxies in front of Django that set X-Forwarded-For
@@ -146,7 +147,8 @@ MIDDLEWARE = [
     "allauth.account.middleware.AccountMiddleware",
 ]
 
-if not TESTING:
+if ENABLE_DEBUG_TOOLBAR:
+    INTERNAL_IPS = ["127.0.0.1", "172.20.0.1"]
     INSTALLED_APPS = [
         *INSTALLED_APPS,
         "debug_toolbar",
@@ -496,7 +498,6 @@ WORDPRESS_API = os.environ.get("WORDPRESS_API","")
 ###################
 
 SENTRY_DSN = os.environ.get("SENTRY_DSN", default="")
-ENVIRONMENT = os.environ.get("ENVIRONMENT", default="development")
 
 if SENTRY_DSN:
     import sentry_sdk

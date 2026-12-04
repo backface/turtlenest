@@ -54,8 +54,10 @@ ENV UV_PROJECT_ENVIRONMENT=/usr/local
 RUN --mount=type=cache,target=/root/.cache/pip \
   pip install --upgrade uv
 # Install the packages with uv using --mount=type=cache to cache the downloaded packages
+# dev images: --build-arg UV_SYNC_ARGS= (adds debug toolbar, ruff, coverage)
+ARG UV_SYNC_ARGS=--no-dev
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --no-dev --locked
+    uv sync $UV_SYNC_ARGS --locked
 
 # copy files and create dirs 
 COPY . /app

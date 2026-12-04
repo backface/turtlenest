@@ -1,6 +1,9 @@
 services:
 
   django:
+    build:
+      args:
+        UV_SYNC_ARGS: ""
     # command: >
     #   gunicorn -b 0.0.0.0:$PORT
     #    --access-logfile -        

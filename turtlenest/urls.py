@@ -78,12 +78,10 @@ urlpatterns = [
     path("api/v1/", api_v1.urls),
 
     # lookup everything else in projects
-    path("", include("apps.projects.urls")),    
-
-    path("__reload__/", include("django_browser_reload.urls")),
+    path("", include("apps.projects.urls")),
 ]
 
-if not settings.TESTING:
+if settings.ENABLE_DEBUG_TOOLBAR:
     urlpatterns = [
         *urlpatterns,
         path("__debug__/", include("debug_toolbar.urls")),
