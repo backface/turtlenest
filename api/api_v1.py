@@ -21,7 +21,7 @@ from ninja import Schema
 from ninja.errors import HttpError
 from allauth.account.adapter import get_adapter
 from allauth.account.forms import ResetPasswordForm
-from allauth.account.utils import filter_users_by_email
+from allauth.account.utils import filter_users_by_email, filter_users_by_username
 from allauth.account.models import EmailAddress
 # removed from allauth.account.utils import send_email_confirmation
 
@@ -245,18 +245,21 @@ def signup_user(
     if password != password_repeat:
         return 400, Errors(errors=["Passwords do not match"])
 
-    try:
-        username = get_adapter(request).clean_username(username)
-    except ValidationError as e:
-        return 400, Errors(errors=e.messages)
-
     email = email.strip().lower()
     try:
         validate_email(email)
     except ValidationError:
         return 400, Errors(errors=["Please enter a valid e-mail address"])
-    if filter_users_by_email(email):
-        return 400, Errors(errors=[f"User with E-mail {email} already exists"])
+
+    # one error for both, so a probe cannot tell which one is taken (#13)
+    if filter_users_by_email(email) or filter_users_by_username(username).exists():
+        return 400, Errors(errors=["Username or e-mail address is already in use"])
+
+    # shallow: the uniqueness check above already covered it
+    try:
+        username = get_adapter(request).clean_username(username, shallow=True)
+    except ValidationError as e:
+        return 400, Errors(errors=e.messages)
 
     # form = SignupForm(
     #     {

@@ -48,6 +48,26 @@ class APITestCase(TestCase):
         self.assertIn('logged in', response.json()['message'])
 
 
+    def test_signup_errors_do_not_reveal_what_is_taken(self):
+        """#13: a taken username and a taken e-mail give the same error."""
+        # username taken (testuse2r exists), e-mail free
+        response = self.client.post(
+            '/api/v1/users/testuse2r?email=new@example.com&password=pass123&password_repeat=pass123',
+            content_type='application/json')
+        self.assertEqual(response.status_code, 400)
+        expected = response.json()
+
+        # e-mail taken (test@example.com belongs to testuser), username free
+        response = self.client.post(
+            '/api/v1/users/newuser?email=test@example.com&password=pass123&password_repeat=pass123',
+            content_type='application/json')
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json(), expected)
+
+        # neither attempt created a user
+        self.assertFalse(User.objects.filter(username='newuser').exists())
+        self.assertEqual(User.objects.get(username='testuse2r').email, 'test@example.com')
+
     def test_resend_verification(self):
         response = self.client.get('/api/v1/users/testuser/resendverification')
         self.assertEqual(response.status_code, 200)
