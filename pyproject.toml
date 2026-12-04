@@ -3,7 +3,7 @@ name = "turtlenest"
 version = "1.0.0"
 description = "Cloud and Sharing platform for Turtlestitch.org"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.11.5"
 dependencies = [
     "beautifulsoup4>=4.12.3",
     "celery>=5.4.0",
