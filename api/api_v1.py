@@ -10,7 +10,6 @@ from django.utils import timezone
 from django.conf import settings
 from django.http import HttpResponse
 from django.core.files.base import ContentFile
-from django.shortcuts import get_object_or_404
 from django.contrib.auth import get_user_model
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.hashers import check_password
@@ -324,16 +323,15 @@ def request_password_change(request, username: str):
     """
     check_rate_limit(request, "api-password-reset", username)
     User = get_user_model()
-    user = get_object_or_404(User, username=username)
-
-    # TODO What happens if the user is logged in?
-
-    form = ResetPasswordForm(
-        data={"email": user.emailaddress_set.filter(primary=True).first().email}
-    )
-    if form.is_valid():
-        form.save(request)
-
+    # Unknown users get the same response as known ones (#13): the reset
+    # link simply goes to no one.
+    user = User.objects.filter(username=username).first()
+    if user is not None:
+        email = user.emailaddress_set.filter(primary=True).first()
+        if email is not None:
+            form = ResetPasswordForm(data={"email": email.email})
+            if form.is_valid():
+                form.save(request)
     return Message(message="password reset link is on the way")
 
 

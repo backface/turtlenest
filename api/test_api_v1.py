@@ -5,6 +5,7 @@ from io import BytesIO
 
 from PIL import Image
 from django.conf import settings
+from django.core import mail
 from django.test import TestCase
 from django.contrib.auth import get_user_model
 from apps.projects.models import Project
@@ -55,6 +56,19 @@ class APITestCase(TestCase):
         response = self.client.post('/api/v1/users/testuser/password_reset')
         self.assertEqual(response.status_code, 200)
         self.assertIn('password reset link', response.json()['message'])
+
+    def test_password_reset_is_indistinguishable_for_unknown_users(self):
+        """#13: known and unknown users get the same password reset response."""
+        known = self.client.post('/api/v1/users/testuser/password_reset')
+        self.assertEqual(known.status_code, 200)
+        self.assertEqual(known.json(), {'message': 'password reset link is on the way'})
+        known_mail_count = len(mail.outbox)
+        self.assertGreater(known_mail_count, 0)  # the known user got the reset mail
+
+        unknown = self.client.post('/api/v1/users/ghostuser/password_reset')
+        self.assertEqual(unknown.status_code, known.status_code)
+        self.assertEqual(unknown.json(), known.json())
+        self.assertEqual(len(mail.outbox), known_mail_count)  # nothing was sent
 
     def test_change_password(self):
         self.client.login(username='testuser', password='snap$testpass')
