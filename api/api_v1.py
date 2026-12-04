@@ -66,6 +66,29 @@ def get_project_or_404(username, projectname):
         raise NotFound(f"Project {projectname} not found")
 
 
+def get_visible_project_or_404(request, username, projectname):
+    """Read endpoints: the owner, or anyone for public projects. Private and
+    missing projects both 404 with the same body, so one cannot be
+    distinguished from the other (#13)."""
+    project = get_project_or_404(username, projectname)
+    if not (
+        request.user.is_authenticated and request.user.username == username
+    ) and not project.is_public:
+        raise NotFound(f"Project {projectname} not found")
+    return project
+
+
+def get_writable_project_or_404(request, username, projectname):
+    """Mutating endpoints: the owner only. A non-owner gets the same 404 for
+    private projects, 401 for public ones (#13)."""
+    project = get_project_or_404(username, projectname)
+    if not (request.user.is_authenticated and request.user.username == username):
+        if not project.is_public:
+            raise NotFound(f"Project {projectname} not found")
+        raise HttpError(401, "Unauthorized. Note that this project is not public.")
+    return project
+
+
 @api.exception_handler(RequestDataTooBig)
 def request_too_big(request, exc):
     limit = settings.DATA_UPLOAD_MAX_MEMORY_SIZE // (1024 * 1024)
@@ -400,32 +423,29 @@ def set_project_visibility(
     """
     Change the project's visibility.
     """
-    project = get_project_or_404(username, projectname)
-    if request.user.is_authenticated and request.user.username == username:
-        if ispublished is not None:
-            project.is_published = ispublished
-            # publishing implies sharing
-            if ispublished and not project.is_public:
-                project.is_public = True
-                project.last_shared = timezone.now()
+    project = get_writable_project_or_404(request, username, projectname)
+    if ispublished is not None:
+        project.is_published = ispublished
+        # publishing implies sharing
+        if ispublished and not project.is_public:
+            project.is_public = True
+            project.last_shared = timezone.now()
 
         
-        if ispublic is not None:
-            project.is_public = ispublic
-            if ispublic:
-                project.last_shared = timezone.now()
-            else:
-                project.last_shared = None
-                # non public so we also set published to false  
-                project.is_published = False
+    if ispublic is not None:
+        project.is_public = ispublic
+        if ispublic:
+            project.last_shared = timezone.now()
+        else:
+            project.last_shared = None
+            # non public so we also set published to false  
+            project.is_published = False
         
 
-        project.save()
-        return Message(
-            message=f"project {projectname} updated {ispublic}, {ispublished}"
-        )
-    else:
-        raise HttpError(401, "Unauthorized. Note that this project is not public.")
+    project.save()
+    return Message(
+        message=f"project {projectname} updated {ispublic}, {ispublished}"
+    )
 
 
 @api.get(
@@ -436,17 +456,12 @@ def get_project_thumbnail(request, username: str, projectname: str):
     """
     Get a project's thumbnail.
     """
-    project = get_project_or_404(username, projectname)
-    if (
-        request.user.is_authenticated and request.user.username == username
-    ) or project.is_public:
-        with open(f"{settings.MEDIA_ROOT}/{project.thumbnail}", "rb") as image_file:
-            encoded_thumbnail = base64.b64encode(image_file.read()).decode("utf-8")
-        return HttpResponse(
-            f"data:image/png;base64,{encoded_thumbnail}", content_type="text/html"
-        )
-    else:
-        raise HttpError(401, "Unauthorized. Note that this project is not public.")
+    project = get_visible_project_or_404(request, username, projectname)
+    with open(f"{settings.MEDIA_ROOT}/{project.thumbnail}", "rb") as image_file:
+        encoded_thumbnail = base64.b64encode(image_file.read()).decode("utf-8")
+    return HttpResponse(
+        f"data:image/png;base64,{encoded_thumbnail}", content_type="text/html"
+    )
 
 
 @api.delete("/projects/{username}/{path:projectname}")
@@ -454,16 +469,13 @@ def delete_project(request, username: str, projectname: str):
     """
     Delete a Project
     """
-    project = get_project_or_404(username, projectname)
-    if request.user.is_authenticated and request.user.username == username:
-        project.delete()
-        return {
-            "redirect": "",
-            "message": f"project {projectname} has been deleted",
-            "title": "Project deleted",
-        }
-    else:
-        raise HttpError(401, "Unauthorized. Note that this project is not public.")
+    project = get_writable_project_or_404(request, username, projectname)
+    project.delete()
+    return {
+        "redirect": "",
+        "message": f"project {projectname} has been deleted",
+        "title": "Project deleted",
+    }
 
 
 @api.get(
@@ -474,20 +486,15 @@ def get_project(request, username: str, projectname: str, updatingnotes: bool = 
     """
     Load a project.
     """
-    project = get_project_or_404(username, projectname)
-    if (
-        request.user.is_authenticated and request.user.username == username
-    ) or project.is_public:
-        project.views = project.views + 1
-        project.save(no_timestamp=True)
-        with open(f"{settings.MEDIA_ROOT}/{project.project_file}", "r") as project_file:
-            contents = project_file.read()
-        return HttpResponse(
-            f'<snapdata>{contents}<media name="{project.name}" app="Snap! 4.2, http://snap.berkeley.edu" version="1"/></snapdata>',
-            content_type="text/xml",
-        )
-    else:
-        raise HttpError(401, "Unauthorized. Note that this project is not public.")
+    project = get_visible_project_or_404(request, username, projectname)
+    project.views = project.views + 1
+    project.save(no_timestamp=True)
+    with open(f"{settings.MEDIA_ROOT}/{project.project_file}", "r") as project_file:
+        contents = project_file.read()
+    return HttpResponse(
+        f'<snapdata>{contents}<media name="{project.name}" app="Snap! 4.2, http://snap.berkeley.edu" version="1"/></snapdata>',
+        content_type="text/xml",
+    )
 
 
 @api.post(

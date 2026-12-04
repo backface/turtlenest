@@ -179,6 +179,48 @@ class APITestCase(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.json()['projects']), 0)        
 
+    def test_private_project_is_indistinguishable_from_missing(self):
+        """#13: a private project and a missing one return the same 404."""
+        Project.objects.create(user=self.user, name='secret', is_public=False)
+
+        response = self.client.get('/api/v1/projects/ghost/secret')
+        self.assertEqual(response.status_code, 404)
+        expected = response.json()
+
+        endpoints = [
+            (self.client.get, '/api/v1/projects/testuser/secret'),
+            (self.client.get, '/api/v1/projects/testuser/secret/thumbnail'),
+            (self.client.post, '/api/v1/projects/testuser/secret/metadata?ispublic=true'),
+            (self.client.delete, '/api/v1/projects/testuser/secret'),
+        ]
+        self.client.logout()
+        for phase in ['unauthenticated', 'other user']:
+            if phase == 'other user':
+                self.client.login(username='testuse2r', password='snap$testpass')
+            for method, path in endpoints:
+                with self.subTest(phase=phase, path=path):
+                    response = method(path)
+                    self.assertEqual(response.status_code, 404)
+                    self.assertEqual(response.json(), expected)
+
+        # nothing was changed: the project still exists and is still private
+        project = Project.objects.get(user__username='testuser', name='secret')
+        self.assertFalse(project.is_public)
+
+        # the owner can still read and modify their own private project
+        self.client.login(username='testuser', password='snap$testpass')
+        data = {
+            'xml': '<project name="secret" app="Snap! 9.0, https://snap.berkeley.edu" version="2"><notes>n</notes></project>',
+            'notes': 'n',
+            'thumbnail': 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+        }
+        response = self.client.post('/api/v1/projects/testuser/secret', data=json.dumps(data), content_type='application/json')
+        self.assertEqual(response.status_code, 200)
+        project = Project.objects.get(user__username='testuser', name='secret')
+        self.assertFalse(project.is_public)
+        self.assertEqual(self.client.get('/api/v1/projects/testuser/secret').status_code, 200)
+        self.assertEqual(self.client.get('/api/v1/projects/testuser/secret/thumbnail').status_code, 200)
+
     def test_delete_project(self):
         self.client.login(username='testuser', password='snap$testpass')
         response = self.client.delete('/api/v1/projects/testuser/testproject')
