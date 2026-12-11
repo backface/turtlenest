@@ -47,7 +47,7 @@ services:
       - "127.0.0.1:5432:5432"
       
   caddy:
-    image: lucaslorentz/caddy-docker-proxy:ci-alpine
+    image: lucaslorentz/caddy-docker-proxy:2.13-alpine
     ports:
       - 80:80
       - 443:443
@@ -80,49 +80,8 @@ services:
   #     start_period: 20s      
   #   restart: unless-stopped
 
-  # redis:
-  #   image: redis:7-alpine 
-  #   volumes:
-  #     - redis-data:/data
-  #   healthcheck:
-  #     test: redis-cli ping | grep PONG
-  #     interval: 30s
-  #     retries: 10
-  #   restart: unless-stopped
-
-  # celery:
-  #   image: backface/turtlenest:latest
-  #   build:
-  #     context:  ./
-  #     dockerfile: Dockerfile
-  #   entrypoint: celery -A turtlenest worker -l INFO --beat --concurrency 2
-  #   volumes:
-  #     - ./:/app
-  #   env_file:
-  #     - ./.env
-  #   depends_on:
-  #     db:
-  #       condition: service_healthy
-  #     redis:
-  #       condition: service_healthy
-  #   restart: unless-stopped
-
-  # flower:
-  #   image: mher/flower:2.0
-  #   container_name: flower
-  #   command: celery flower --persisten=True
-  #   env_file:
-  #     - ./.env
-  #   ports:
-  #     - 8888:8888 # docker will expose this ports
-  #   volumes:
-  #    - APP_DATA_DIR/flower-data:/data 
-  #   restart: unless-stopped       
-
 volumes:
   caddy_data:
-#   redis-data:
-#   flower-data:
 
 networks:
   public_proxy:

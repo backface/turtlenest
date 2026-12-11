@@ -408,14 +408,6 @@ EMAIL_FROM_ADDRESS = os.environ.get("EMAIL_FROM_ADDRESS", DEFAULT_FROM_EMAIL)
 
 
 ###################
-# Celery
-###################
-#
-# REDIS_URL = os.environ.get("REDIS_URL", False)
-# CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", REDIS_URL)
-#
-
-###################
 # grappelli and admins
 ###################
 

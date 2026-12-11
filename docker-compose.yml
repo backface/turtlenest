@@ -1,11 +1,11 @@
 services:
 
   memcached:
-    image: memcached
+    image: memcached:1.6-alpine
     restart: unless-stopped
     
   db:
-    image: pgvector/pgvector:pg16
+    image: pgvector/pgvector:pg16-trixie
     env_file:
       - '.env'
     volumes:
@@ -64,7 +64,7 @@ services:
       - "host.docker.internal:host-gateway"
 
   db-backup:
-    image: pgvector/pgvector:pg16
+    image: pgvector/pgvector:pg16-trixie
     env_file:
       - '.env'
     volumes:
