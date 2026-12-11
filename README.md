@@ -75,7 +75,9 @@ Coverage is measured with [coverage.py](https://coverage.readthedocs.io/)
 
 
 For styling in frontend development you need to run tailwind to watch and compile the stylesheets.
-You need node and a node package manager. We use [pnpm](https://pnpm.io/)
+You need node (22 or newer) and [pnpm](https://pnpm.io/); `corepack enable` picks the pnpm version
+set in `package.json`. The build lists templates through `manage.py`, so `SECRET_KEY` must be set
+(e.g. through direnv and `.envrc`).
 On first use run:
 
 	pnpm install

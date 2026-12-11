@@ -89,7 +89,6 @@ venv.bak
 
 # Node and NPM
 node_modules/
-pnpm-lock.yaml
 
 # terraform
 .terraform*
