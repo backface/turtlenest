@@ -1,4 +1,3 @@
-
 upstream turtlenest {
     server localhost:8000;
 }
@@ -8,7 +7,7 @@ upstream webhooks {
 }
 
 server {
-    server_name turtlenest.example.com
+    server_name turtlenest.example.com www.turtlenest.example.com;
     server_tokens off;
 
     # Enable gzip compression
@@ -21,12 +20,14 @@ server {
     gzip_http_version 1.1;
     gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript;
 
+    # keep >= DATA_UPLOAD_MAX_MEMORY_SIZE in .env
     client_body_buffer_size     10M;
     client_max_body_size        10M;
 
     root /var/www/html/;
-    
+
     location / {
+        rewrite ^/run/(.*) /run$1;
         proxy_pass http://turtlenest;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header Host $host;
@@ -36,16 +37,18 @@ server {
 
     location /hooks {
         proxy_pass http://webhooks;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header Host $host;
-        proxy_redirect off;
     }
 
     # Caching for static files
     location /static {
-        alias /var/www/turtlenest/static; 
-        expires 30d; add_header
-        Cache-Control "public";
+        alias /var/www/turtlenest/static;
+        expires 30d;
+        add_header Cache-Control "public";
+    }
+
+    # project files are only served through the API
+    location ^~ /media/projects/files/ {
+        return 404;
     }
 
     # Caching for media files
@@ -53,6 +56,7 @@ server {
         alias /var/www/turtlenest/app-data/media;
         expires 30d;
         add_header Cache-Control "public";
+        add_header X-Content-Type-Options "nosniff" always;
     }
 
     # Serving Snap! IDE files
@@ -60,7 +64,7 @@ server {
         alias /var/www/snap;
     }
 
-     # Serving turtlestitch IDE
+    # Serving turtlestitch IDE
     location /turtlestitch {
         alias /var/www/turtlestitch;
     }
@@ -82,5 +86,20 @@ server {
         try_files /502.html 502;
     }
 
+    # certificates, e.g. from certbot
+    listen 443 ssl;
+    ssl_certificate /etc/letsencrypt/live/turtlenest.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/turtlenest.example.com/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    # browsers only use HTTPS for this site; start low, raise to 31536000 once it works
+    add_header Strict-Transport-Security "max-age=86400" always;
+}
+
+# redirect HTTP to HTTPS
+server {
     listen 80;
+    server_name turtlenest.example.com www.turtlenest.example.com;
+    return 301 https://$host$request_uri;
 }
