@@ -88,13 +88,15 @@ server {
 
     # certificates, e.g. from certbot
     listen 443 ssl;
+    http2 on;  # nginx >= 1.25.1; older: "listen 443 ssl http2;" instead
     ssl_certificate /etc/letsencrypt/live/turtlenest.example.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/turtlenest.example.com/privkey.pem;
     include /etc/letsencrypt/options-ssl-nginx.conf;
     ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
 
-    # browsers only use HTTPS for this site; start low, raise to 31536000 once it works
-    add_header Strict-Transport-Security "max-age=86400" always;
+    # browsers only use HTTPS for this site; start with max-age=86400 on a new
+    # setup, raise to 1 year once HTTPS works on every server_name
+    add_header Strict-Transport-Security "max-age=31536000" always;
 }
 
 # redirect HTTP to HTTPS
